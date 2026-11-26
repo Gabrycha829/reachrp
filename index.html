@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReachRP — Nowy wymiar RolePlay | FiveM</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Rajdhani (dla gamingowego nagłówka) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome dla ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        reach: {
+                            bg: '#080a08',
+                            card: '#101410',
+                            cardHover: '#161c16',
+                            border: '#1f291f',
+                            green: '#22c55e',
+                            neon: '#4ade80',
+                            darkGreen: '#14532d'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Niestandardowe efekty wizualne i tła */
+        body {
+            background-color: #080a08;
+            color: #f3f4f6;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 85% 30%, rgba(74, 222, 128, 0.05) 0%, transparent 45%),
+                linear-gradient(to bottom, rgba(8, 10, 8, 0.9), #080a08);
+            overflow-x: hidden;
+        }
+
+        /* Delikatna siatka w tle */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(34, 197, 94, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 197, 94, 0.03) 1px, transparent 1px);
+        }
+
+        /* Stylizowany tytuł 3D / Neon nawiązujący do logo */
+        .logo-text-3d {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(180deg, #ffffff 0%, #86efac 45%, #22c55e 85%, #15803d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 0 #052e16) drop-shadow(0 0 25px rgba(34, 197, 94, 0.45));
+            letter-spacing: 0.04em;
+        }
+
+        /* Poświata kart */
+        .glass-card {
+            background: rgba(16, 20, 16, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(34, 197, 94, 0.15);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(74, 222, 128, 0.45);
+            box-shadow: 0 10px 30px -10px rgba(34, 197, 94, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Płynne rozwijanie akordeonu */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.3s ease-out;
+        }
+        .accordion-item.active .accordion-content {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Niestandardowy pasek przewijania */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #080a08;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f291f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+    </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col items-center antialiased selection:bg-reach-green selection:text-black">
+
+    <!-- Pasek nawigacji (sticky navbar z kategoriami) -->
+    <header class="sticky top-0 w-full bg-[#080a08]/85 backdrop-blur-md border-b border-reach-green/15 z-40">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <a href="#start" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-reach-neon to-reach-darkGreen flex items-center justify-center text-black font-display font-extrabold text-xl shadow-lg shadow-reach-green/30 group-hover:scale-105 transition-transform">
+                    R
+                </div>
+                <span class="font-display font-bold text-xl tracking-wider text-white">REACH<span class="text-reach-neon">RP</span></span>
+            </a>
+
+            <nav class="flex items-center gap-1 sm:gap-2 bg-reach-card/90 border border-white/5 p-1 rounded-xl overflow-x-auto">
+                <a href="#start" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-gray-300 hover:text-white hover:bg-reach-green/15 transition-all whitespace-nowrap">Start</a>
+                <a href="#zarzad" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-gray-300 hover:text-reach-neon hover:bg-reach-green/15 transition-all whitespace-nowrap">Zarząd</a>
+                <a href="#regulamin" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-gray-300 hover:text-reach-neon hover:bg-reach-green/15 transition-all whitespace-nowrap">Regulamin</a>
+                <a href="#polacz" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-reach-neon bg-reach-green/10 hover:bg-reach-green/20 transition-all whitespace-nowrap">Połącz</a>
+            </nav>
+
+            <button onclick="copyServerIP()" class="hidden md:flex text-xs bg-reach-card hover:bg-reach-cardHover border border-reach-green/30 text-reach-neon px-3.5 py-2 rounded-xl font-medium transition-all items-center gap-2 active:scale-95 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span class="font-mono">connect reachrp.pl</span>
+                <i class="fa-regular fa-copy text-gray-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Główny kontener w stylu Carrd (wyśrodkowany, maksymalna szerokość 4xl) -->
+    <main class="w-full max-w-4xl px-4 py-8 sm:py-12 flex flex-col gap-14 sm:gap-20 z-10">
+
+        <!-- 1. SEKCJA HERO (START) -->
+        <section id="start" class="scroll-mt-24 text-center flex flex-col items-center pt-2 sm:pt-4">
+            <!-- Plakietka statusu nad tytułem -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/35 text-amber-400 text-xs font-bold tracking-wider uppercase mb-6 animate-float">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                <span>PRACE TECHNICZNE / REWORK</span>
+            </div>
+
+            <!-- Stylizowany tytuł 3D -->
+            <h1 class="logo-text-3d text-6xl sm:text-8xl md:text-9xl font-extrabold uppercase leading-none select-none mb-4">
+                REACHRP
+            </h1>
+
+            <!-- Podtytuł -->
+            <p class="text-xl sm:text-2xl font-semibold text-white mb-3 tracking-tight">
+                Nowy wymiar RolePlay w Polsce
+            </p>
+            <p class="text-gray-400 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+                Twórz własną historię w dopracowanym świecie Los Santos. Stawiamy na realną ekonomię, autorskie rozwiązania oraz społeczność, w której liczy się dobra zabawa i klimat.
+            </p>
+
+            <!-- Główne przyciski akcji (CTA) -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-5">
+                <a href="fivem://connect/reachrp" onclick="handleConnectClick(event)" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-reach-green to-reach-neon text-black font-bold text-base shadow-lg shadow-reach-green/30 hover:shadow-reach-neon/50 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-play text-sm"></i>
+                    <span>Połącz z serwerem</span>
+                </a>
+
+                <a href="https://discord.gg/" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-reach-card hover:bg-reach-cardHover text-white font-semibold text-base border border-white/10 hover:border-reach-neon/40 transition-all flex items-center justify-center gap-3">
+                    <i class="fa-brands fa-discord text-[#5865F2] text-xl"></i>
+                    <span>Dołącz na Discord</span>
+                </a>
+            </div>
+
+            <!-- Pasek szybkiego kopiowania IP -->
+            <button onclick="copyServerIP()" class="group inline-flex items-center gap-3 px-5 py-2.5 rounded-xl bg-reach-card/90 hover:bg-reach-cardHover border border-reach-green/30 hover:border-reach-neon/60 transition-all cursor-pointer active:scale-95">
+                <span class="text-xs uppercase tracking-wider text-gray-400 font-semibold">IP Serwera:</span>
+                <code class="font-mono text-sm text-reach-neon font-bold">connect reachrp.pl</code>
+                <span class="text-xs px-2 py-0.5 rounded-md bg-reach-green/15 text-reach-neon group-hover:bg-reach-green group-hover:text-black transition-colors flex items-center gap-1">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Kopiuj</span>
+                </span>
+            </button>
+        </section>
+
+        <!-- 2. BANER STATUSU / ODLICZANIE DO WIELKIEGO OTWARCIA (01.12.2026) -->
+        <section class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden border-reach-green/30">
+            <!-- Dekoracyjna poświata w rogu -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-reach-green/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="text-center md:text-left flex-1">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                        <span>Prace optymalizacyjne • Re-Launch</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-display font-bold text-white uppercase tracking-wide mb-2">
+                        Wielkie Ponowne Otwarcie: <span class="text-reach-neon">01.12.2026</span>
+                    </h2>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Obecnie wdrażamy gruntowne poprawki techniczne i optymalizujemy skrypty, aby zapewnić Wam w 100% stabilną i płynną rozgrywkę od pierwszej minuty. Śledź postępy na naszym Discordzie!
+                    </p>
+                </div>
+
+                <!-- Dynamiczny licznik -->
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-3 w-full md:w-auto shrink-0" id="countdown-container">
+                    <div class="bg-black/60 border border-reach-green/25 rounded-2xl p-3 sm:p-4 text-center min-w-[68px] sm:min-w-[78px]">
+                        <span id="days" class="block font-display font-extrabold text-2xl sm:text-3xl text-reach-neon">00</span>
+                        <span class="text-[11px] uppercase tracking-wider text-gray-400 font-medium">Dni</span>
+                    </div>
+                    <div class="bg-black/60 border border-reach-green/25 rounded-2xl p-3 sm:p-4 text-center min-w-[68px] sm:min-w-[78px]">
+                        <span id="hours" class="block font-display font-extrabold text-2xl sm:text-3xl text-white">00</span>
+                        <span class="text-[11px] uppercase tracking-wider text-gray-400 font-medium">Godz</span>
+                    </div>
+                    <div class="bg-black/60 border border-reach-green/25 rounded-2xl p-3 sm:p-4 text-center min-w-[68px] sm:min-w-[78px]">
+                        <span id="minutes" class="block font-display font-extrabold text-2xl sm:text-3xl text-white">00</span>
+                        <span class="text-[11px] uppercase tracking-wider text-gray-400 font-medium">Min</span>
+                    </div>
+                    <div class="bg-black/60 border border-reach-green/25 rounded-2xl p-3 sm:p-4 text-center min-w-[68px] sm:min-w-[78px]">
+                        <span id="seconds" class="block font-display font-extrabold text-2xl sm:text-3xl text-reach-green">00</span>
+                        <span class="text-[11px] uppercase tracking-wider text-gray-400 font-medium">Sek</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. KATEGORIA: ZARZĄD ADMINISTRACJI -->
+        <section id="zarzad" class="scroll-mt-24 flex flex-col gap-6">
+            <div class="text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-reach-green/10 border border-reach-green/25 text-reach-neon text-xs font-bold uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>Administracja</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-display font-bold uppercase tracking-wide text-white">
+                    Zarząd <span class="text-reach-neon">ReachRP</span>
+                </h2>
+                <p class="text-gray-400 text-sm mt-1">Osoby odpowiedzialne za rozwój, stabilność oraz kierunek projektu</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Kafelek 1: Biały -->
+                <div class="glass-card rounded-3xl p-6 sm:p-7 border-reach-green/35 relative overflow-hidden flex flex-col justify-between gap-4">
+                    <div class="absolute -top-16 -right-16 w-36 h-36 bg-reach-green/15 rounded-full blur-2xl pointer-events-none"></div>
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-reach-neon/25 to-reach-darkGreen/40 border border-reach-neon/50 flex items-center justify-center text-reach-neon text-2xl shadow-lg shadow-reach-green/15 shrink-0">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-reach-green/15 border border-reach-green/40 text-reach-neon text-xs font-bold uppercase tracking-wider mb-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-reach-neon"></span>
+                                Właściciel (Founder)
+                            </span>
+                            <h3 class="text-2xl font-display font-extrabold text-white tracking-wide">Biały</h3>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-gray-300 leading-relaxed border-t border-white/5 pt-4">
+                        Główny założyciel projektu, nadzór nad całością serwera, społecznością, współpracami oraz kluczowymi decyzjami rozwojowymi.
+                    </p>
+                </div>
+
+                <!-- Kafelek 2: Jankos -->
+                <div class="glass-card rounded-3xl p-6 sm:p-7 border-reach-green/35 relative overflow-hidden flex flex-col justify-between gap-4">
+                    <div class="absolute -top-16 -right-16 w-36 h-36 bg-reach-neon/15 rounded-full blur-2xl pointer-events-none"></div>
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-reach-neon/25 to-reach-darkGreen/40 border border-reach-neon/50 flex items-center justify-center text-reach-neon text-2xl shadow-lg shadow-reach-green/15 shrink-0">
+                            <i class="fa-solid fa-code"></i>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-reach-green/15 border border-reach-green/40 text-reach-neon text-xs font-bold uppercase tracking-wider mb-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-reach-neon"></span>
+                                Developer
+                            </span>
+                            <h3 class="text-2xl font-display font-extrabold text-white tracking-wide">Jankos</h3>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-gray-300 leading-relaxed border-t border-white/5 pt-4">
+                        Główny technik serwera, tworzenie i optymalizacja skryptów, naprawa błędów oraz wdrażanie nowych mechanik w grze.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SEKCJA "DLACZEGO REACHRP?" -->
+        <section id="dlaczego-my" class="flex flex-col gap-6">
+            <div class="text-center">
+                <h2 class="text-3xl sm:text-4xl font-display font-bold uppercase tracking-wide text-white">
+                    Dlaczego <span class="text-reach-neon">ReachRP</span>?
+                </h2>
+                <p class="text-gray-400 text-sm mt-1">Wszystko, czego potrzebujesz do niezapomnianej rozgrywki</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Kafelek 1 -->
+                <div class="glass-card rounded-2xl p-6 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-reach-green/15 border border-reach-green/30 text-reach-neon flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">Dopracowana ekonomia</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Zbalansowany system zarobków, legalnych prac, biznesów graczy oraz półświatka przestępczego. Każda złotówka ma swoją wartość.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kafelek 2 -->
+                <div class="glass-card rounded-2xl p-6 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-reach-green/15 border border-reach-green/30 text-reach-neon flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-car-side"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">Unikalne skrypty i pojazdy</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Zoptymalizowane autorskie mechaniki, rozbudowany tuning oraz starannie wyselekcjonowane, dopracowane modele pojazdów.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kafelek 3 -->
+                <div class="glass-card rounded-2xl p-6 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-reach-green/15 border border-reach-green/30 text-reach-neon flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">Aktywna administracja</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Doświadczony i pomocny zespół, który słucha głosu społeczności, szybko reaguje na zgłoszenia i dba o uczciwą grę.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kafelek 4 -->
+                <div class="glass-card rounded-2xl p-6 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-reach-green/15 border border-reach-green/30 text-reach-neon flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-masks-theater"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">Wysoki poziom RP</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Stawiamy na kreatywne akcje i odgrywanie postaci ponad bezmyślne strzelaniny. Idealne miejsce dla weteranów i nowych graczy.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. KATEGORIA: REGULAMIN I INFORMACJE (AKORDEONY) -->
+        <section id="regulamin" class="scroll-mt-24 flex flex-col gap-6">
+            <div class="text-center">
+                <h2 class="text-3xl sm:text-4xl font-display font-bold uppercase tracking-wide text-white">
+                    Regulamin <span class="text-reach-neon">ReachRP</span>
+                </h2>
+                <p class="text-gray-400 text-sm mt-1">Kliknij wybraną kategorię, aby rozwinąć zasady serwera</p>
+            </div>
+
+            <div class="flex flex-col gap-3" id="accordion-group">
+                <!-- Akordeon 1: Postanowienia ogólne -->
+                <div class="accordion-item glass-card rounded-2xl overflow-hidden active">
+                    <button type="button" class="accordion-header w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-scale-balanced text-reach-neon"></i>
+                            <span class="font-bold text-white text-base">1. Postanowienia ogólne</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-gray-400 accordion-icon"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <div class="px-6 pb-5 pt-1 text-sm text-gray-300 space-y-2.5 border-t border-white/5">
+                                <p>• <strong class="text-reach-neon">Akceptacja zasad:</strong> Wejście na serwer FiveM lub Discord ReachRP oznacza pełną akceptację niniejszego regulaminu.</p>
+                                <p>• <strong class="text-reach-neon">Wymagania techniczne:</strong> Każdy gracz zobowiązany jest do posiadania sprawnego, dobrze skonfigurowanego mikrofonu.</p>
+                                <p>• <strong class="text-reach-neon">Kultura osobista:</strong> Zakazuje się toksyczności, wyzywania na czatach OOC oraz reklamowania innych projektów.</p>
+                                <p>• <strong class="text-reach-neon">Decyzje Zarządu:</strong> W sytuacjach nieujętych bezpośrednio w regulaminie ostateczny głos należy do Zarządu ReachRP.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Akordeon 2: Zasady RP (RDM/VDM/Metagaming) -->
+                <div class="accordion-item glass-card rounded-2xl overflow-hidden">
+                    <button type="button" class="accordion-header w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-book-open text-reach-neon"></i>
+                            <span class="font-bold text-white text-base">2. Zasady RP (RDM / VDM / MetaGaming / FearRP)</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-gray-400 accordion-icon"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <div class="px-6 pb-5 pt-1 text-sm text-gray-300 space-y-2.5 border-t border-white/5">
+                                <p>• <strong class="text-reach-neon">RDM (Random Deathmatch):</strong> Zabijanie lub atakowanie innych graczy bez wyraźnego, odpowiednio odegranego powodu fabularnego jest surowo zabronione.</p>
+                                <p>• <strong class="text-reach-neon">VDM (Vehicle Deathmatch):</strong> Celowe potrącanie lub taranowanie graczy i pojazdów bez uzasadnienia RP skutkuje natychmiastową karą.</p>
+                                <p>• <strong class="text-reach-neon">MetaGaming (MG):</strong> Wykorzystywanie informacji zdobytych poza grą (np. z transmisji na żywo lub Discorda) w rozgrywce postaci jest zakazane.</p>
+                                <p>• <strong class="text-reach-neon">FearRP & PowerGaming (PG):</strong> Twoja postać musi odczuwać realny strach o swoje życie, a Ty nie możesz wymuszać na innych nierealnych akcji bez szansy na reakcję.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Akordeon 3: Frakcje i Organizacje -->
+                <div class="accordion-item glass-card rounded-2xl overflow-hidden">
+                    <button type="button" class="accordion-header w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user-shield text-reach-neon"></i>
+                            <span class="font-bold text-white text-base">3. Frakcje i Organizacje</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-gray-400 accordion-icon"></i>
+                    </button>
+                    <div class="accordion-content">
+                        <div class="accordion-inner">
+                            <div class="px-6 pb-5 pt-2 text-sm text-gray-300 space-y-4 border-t border-white/5">
+                                <p>Frakcje porządkowe oraz organizacje przestępcze podlegają dodatkowym zasadom balansu i limitów akcji na wyspie. Rekrutacja odbywa się na naszym Discordzie:</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div class="bg-black/40 p-3.5 rounded-xl border border-white/5 flex flex-col justify-between">
+                                        <div>
+                                            <span class="text-xs font-bold text-blue-400 uppercase">Policja</span>
+                                            <h4 class="font-bold text-white mt-0.5">LSPD</h4>
+                                            <p class="text-xs text-gray-400 mt-1">Dbaj o bezpieczeństwo obywateli i walcz z przestępczością.</p>
+                                        </div>
+                                        <a href="https://discord.gg/" target="_blank" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-reach-neon hover:underline">
+                                            <span>Złóż podanie</span>
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                        </a>
+                                    </div>
+
+                                    <div class="bg-black/40 p-3.5 rounded-xl border border-white/5 flex flex-col justify-between">
+                                        <div>
+                                            <span class="text-xs font-bold text-rose-400 uppercase">Medycy</span>
+                                            <h4 class="font-bold text-white mt-0.5">EMS</h4>
+                                            <p class="text-xs text-gray-400 mt-1">Ratuj życie mieszkańców i prowadź zaawansowane akcje medyczne.</p>
+                                        </div>
+                                        <a href="https://discord.gg/" target="_blank" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-reach-neon hover:underline">
+                                            <span>Złóż podanie</span>
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                        </a>
+                                    </div>
+
+                                    <div class="bg-black/40 p-3.5 rounded-xl border border-white/5 flex flex-col justify-between">
+                                        <div>
+                                            <span class="text-xs font-bold text-amber-400 uppercase">Półświatek</span>
+                                            <h4 class="font-bold text-white mt-0.5">Organizacje</h4>
+                                            <p class="text-xs text-gray-400 mt-1">Złóż aplikację na własną grupę przestępczą lub biznes.</p>
+                                        </div>
+                                        <a href="https://discord.gg/" target="_blank" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-reach-neon hover:underline">
+                                            <span>Aplikuj na Discord</span>
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. KATEGORIA: POŁĄCZ & SPOŁECZNOŚĆ (W STYLU CARRD) -->
+        <section id="polacz" class="scroll-mt-24 flex flex-col gap-5 max-w-2xl mx-auto w-full">
+            <div class="text-center">
+                <h2 class="text-2xl sm:text-3xl font-display font-bold uppercase tracking-wide text-white">
+                    Połącz & <span class="text-reach-neon">Społeczność</span>
+                </h2>
+                <p class="text-gray-400 text-sm mt-1">Dołącz do gry lub sprawdź nasze oficjalne kanały</p>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <!-- Przycisk kopiowania IP -->
+                <button onclick="copyServerIP()" class="glass-card w-full p-4 rounded-2xl flex items-center justify-between group text-left cursor-pointer border-reach-green/30">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-reach-green/20 text-reach-neon flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-server"></i>
+                        </div>
+                        <div>
+                            <span class="block font-bold text-white group-hover:text-reach-neon transition-colors">Skopiuj IP Serwera FiveM</span>
+                            <span class="text-xs font-mono text-gray-400">connect reachrp.pl</span>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/5 group-hover:bg-reach-green group-hover:text-black text-xs font-semibold text-gray-300 transition-colors flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Kopiuj</span>
+                    </span>
+                </button>
+
+                <!-- Discord -->
+                <a href="https://discord.gg/" target="_blank" rel="noopener noreferrer" class="glass-card w-full p-4 rounded-2xl flex items-center justify-between group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-[#5865F2]/20 text-[#5865F2] flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-brands fa-discord"></i>
+                        </div>
+                        <div>
+                            <span class="block font-bold text-white group-hover:text-reach-neon transition-colors">Oficjalny Discord ReachRP</span>
+                            <span class="text-xs text-gray-400">Ogłoszenia, podania, kontakt z administracją</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-gray-500 group-hover:text-reach-neon group-hover:translate-x-1 transition-all pr-2"></i>
+                </a>
+
+                <!-- Sklep Tebex -->
+                <a href="https://tebex.io/" target="_blank" rel="noopener noreferrer" class="glass-card w-full p-4 rounded-2xl flex items-center justify-between group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                        <div>
+                            <span class="block font-bold text-white group-hover:text-reach-neon transition-colors">Sklep Serwerowy (Tebex)</span>
+                            <span class="text-xs text-gray-400">Wspieraj rozwój serwera • Rangi VIP, limitowane pojazdy</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-gray-500 group-hover:text-reach-neon group-hover:translate-x-1 transition-all pr-2"></i>
+                </a>
+
+                <!-- Regulamin PDF / Dokument -->
+                <a href="#regulamin" class="glass-card w-full p-4 rounded-2xl flex items-center justify-between group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
+                        <div>
+                            <span class="block font-bold text-white group-hover:text-reach-neon transition-colors">Pełny Regulamin Wyspy</span>
+                            <span class="text-xs text-gray-400">Zapoznaj się ze wszystkimi zasadami przed wejściem do gry</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-gray-500 group-hover:text-reach-neon group-hover:translate-x-1 transition-all pr-2"></i>
+                </a>
+
+                <!-- Social Media (TikTok & YouTube obok siebie) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <a href="https://tiktok.com/" target="_blank" rel="noopener noreferrer" class="glass-card p-4 rounded-2xl flex items-center justify-between group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                                <i class="fa-brands fa-tiktok"></i>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-white text-sm group-hover:text-reach-neon transition-colors">TikTok</span>
+                                <span class="text-xs text-gray-400">@reachrp_fivem</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-gray-500 group-hover:text-reach-neon"></i>
+                    </a>
+
+                    <a href="https://youtube.com/" target="_blank" rel="noopener noreferrer" class="glass-card p-4 rounded-2xl flex items-center justify-between group">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                                <i class="fa-brands fa-youtube"></i>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-white text-sm group-hover:text-reach-neon transition-colors">YouTube</span>
+                                <span class="text-xs text-gray-400">Zwiastuny i aktualizacje</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-gray-500 group-hover:text-reach-neon"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 7. STOPKA -->
+    <footer class="w-full max-w-4xl px-4 py-8 mt-auto border-t border-white/5 text-center text-xs text-gray-500 space-y-3">
+        <div class="flex items-center justify-center">
+            <button onclick="copyServerIP()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-reach-card hover:bg-reach-cardHover border border-reach-green/30 text-reach-neon font-mono text-xs transition-all active:scale-95">
+                <i class="fa-solid fa-terminal"></i>
+                <span>connect reachrp.pl</span>
+                <i class="fa-regular fa-copy text-gray-400"></i>
+            </button>
+        </div>
+        <p class="text-gray-400 font-medium">
+            &copy; 2026 <span class="text-reach-neon font-bold">ReachRP</span>. Wszelkie prawa zastrzeżone.
+        </p>
+        <p class="max-w-xl mx-auto leading-relaxed">
+            ReachRP nie jest powiązany, wspierany ani sponsorowany przez Rockstar Games, Take-Two Interactive ani Cfx.re. Wszystkie znaki towarowe należą do ich odpowiednich właścicieli.
+        </p>
+    </footer>
+
+    <!-- Logika JavaScript -->
+    <script>
+        // 1. Dynamiczne odliczanie do 1 grudnia 2026, godz. 18:00:00
+        const targetDate = new Date('2026-12-01T18:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                document.getElementById('countdown-container').innerHTML = `
+                    <div class="col-span-4 bg-reach-green/20 border border-reach-neon rounded-2xl px-6 py-4 text-center">
+                        <span class="font-display font-extrabold text-2xl text-reach-neon uppercase tracking-wider">SERWER JEST JUŻ OTWARTY!</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // 2. Obsługa rozwijanych akordeonów
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const currentItem = header.parentElement;
+                const isActive = currentItem.classList.contains('active');
+
+                // Zamknij wszystkie pozostałe
+                document.querySelectorAll('.accordion-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+
+                // Jeśli kliknięty nie był aktywny, otwórz go
+                if (!isActive) {
+                    currentItem.classList.add('active');
+                }
+            });
+        });
+
+        // 3. System powiadomień Toast i kopiowanie IP (z obsługą fallback execCommand)
+        let toastTimeout;
+        function showToast(title, desc) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-desc').textContent = desc;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        function copyServerIP() {
+            const ipCommand = 'connect reachrp.pl';
+            
+            // Użycie niezawodnego textarea + execCommand('copy') zgodnego z ograniczeniami iframe
+            const tempInput = document.createElement('textarea');
+            tempInput.value = ipCommand;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast('Skopiowano IP!', 'Komenda "connect reachrp.pl" jest w schowku.');
+            } catch (err) {
+                showToast('Adres serwera:', 'connect reachrp.pl');
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        }
+
+        // 4. Informacja przy próbie połączenia przed otwarciem
+        function handleConnectClick(e) {
+            const now = new Date().getTime();
+            if (now < targetDate) {
+                e.preventDefault();
+                showToast('Serwer w trakcie prac!', 'Wielkie otwarcie już 01.12.2026. Dołącz na Discorda!');
+            }
+        }
+    </script>
+</body>
+</html>
